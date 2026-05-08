@@ -32,31 +32,15 @@ public class UserService {
     private final StorageService storageService;
     private final AchievementService achievementService;
 
+    @Transactional(readOnly = true)
     public UserResponseDTO getUser(User user) {
         if (user.getDeletedAt() != null) {
             throw new ForbiddenException("Esta conta foi desativada e não pode ser utilizada.");
         }
-
-        List<AchievementResponseDTO> achievements = user.getAchievements() == null ? List.of() :
-                user.getAchievements().stream()
-                .map(ua -> AchievementResponseDTO.builder()
-                           .name(ua.getAchievement().getName())
-                           .criterion(ua.getAchievement().getCriterion())
-                           .build())
-                .toList();
-
-        return UserResponseDTO.builder()
-                .id(user.getId())
-                .name(user.getName())
-                .email(user.getEmail())
-                .cpf(user.getCpf())
-                .avatar(user.getAvatar())
-                .xp(user.getXp())
-                .level(user.getLevel())
-                .achievements(achievements)
-                .build();
+        return mapToUserResponseDTO(user);
     }
 
+    @Transactional
     public UserResponseDTO updateUser(User user, UpdateUserRequestDTO dto) {
         if (user.getDeletedAt() != null) {
             throw new ForbiddenException("Esta conta foi desativada e não pode ser utilizada.");
@@ -80,6 +64,7 @@ public class UserService {
         return mapToUserResponseDTO(userRepository.save(user));
     }
 
+    @Transactional
     public String updateAvatar(User user, MultipartFile file) {
         if (user.getDeletedAt() != null) {
             throw new ForbiddenException("Esta conta foi desativada e não pode ser utilizada.");
@@ -121,6 +106,7 @@ public class UserService {
         });
     }
 
+    @Transactional(readOnly = true)
     public List<PreferenceResponseDTO> getPreferences(User user) {
         if (user.getDeletedAt() != null) {
             throw new ForbiddenException("Esta conta foi desativada e não pode ser utilizada.");
@@ -135,6 +121,7 @@ public class UserService {
                 .toList();
     }
 
+    @Transactional
     public void deactivateAccount(User user) {
         if (user.getDeletedAt() != null) {
             throw new ForbiddenException("Esta conta foi desativada e não pode ser utilizada.");
@@ -144,6 +131,7 @@ public class UserService {
         userRepository.save(user);
     }
 
+    @Transactional
     public void addXp(User user, int xpAmount) {
         user.setXp(user.getXp() + xpAmount);
 

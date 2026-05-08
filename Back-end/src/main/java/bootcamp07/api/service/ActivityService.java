@@ -8,6 +8,7 @@ import bootcamp07.api.exception.*;
 import bootcamp07.api.model.*;
 import bootcamp07.api.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -32,6 +33,7 @@ public class ActivityService {
 
     private static final int XP_PER_CHECKIN = 50;
 
+    @Transactional(readOnly = true)
     public ActivityPageResponseDTO getActivities(User user, int page, int pageSize,
                                                  UUID typeId, String orderBy, String order) {
         Sort sort = order.equalsIgnoreCase("asc") ?
@@ -68,17 +70,15 @@ public class ActivityService {
                 .build();
     }
 
+    @Transactional(readOnly = true)
     public List<ActivityResponseDTO> getAllActivities(User user, UUID typeId,
                                                       String orderBy, String order) {
-        Sort sort = order.equalsIgnoreCase("asc") ?
-                Sort.by(orderBy).ascending() : Sort.by(orderBy).descending();
-
         return activityRepository.findAllAvailableActivities(typeId).stream()
-                .sorted((a, b) -> order.equalsIgnoreCase("asc") ? 1 : -1)
                 .map(a -> mapToActivityResponseDTO(a, user))
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public ActivityPageResponseDTO getActivitiesByCreator(User user, int page, int pageSize) {
         Pageable pageable = PageRequest.of(page - 1, pageSize);
         Page<Activity> activitiesPage = activityRepository.findByCreatorId(user.getId(), pageable);
@@ -99,12 +99,14 @@ public class ActivityService {
                 .build();
     }
 
+    @Transactional(readOnly = true)
     public List<ActivityResponseDTO> getAllActivitiesByCreator(User user) {
         return activityRepository.findAllByCreatorId(user.getId()).stream()
                 .map(a -> mapToActivityResponseDTO(a, user))
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public ActivityPageResponseDTO getActivitiesByParticipant(User user, int page, int pageSize) {
         Pageable pageable = PageRequest.of(page - 1, pageSize);
         Page<ActivityParticipant> participantsPage =
@@ -126,14 +128,16 @@ public class ActivityService {
                 .build();
     }
 
+    @Transactional(readOnly = true)
     public List<ActivityResponseDTO> getAllActivitiesByParticipant(User user) {
         return activityParticipantRepository.findAllByUserId(user.getId()).stream()
                 .map(ap -> mapToActivityResponseDTO(ap.getActivity(), user))
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public List<ParticipantResponseDTO> getParticipants(User user, UUID activityId) {
-        Activity activity = activityRepository.findById(activityId)
+        activityRepository.findById(activityId)
                 .orElseThrow(() -> new NotFoundException("Atividade não encontrada."));
 
         return activityParticipantRepository.findByActivityId(activityId).stream()
@@ -215,6 +219,7 @@ public class ActivityService {
         return mapToActivityResponseDTO(activityRepository.save(activity), user);
     }
 
+    @Transactional
     public ActivityResponseDTO subscribeToActivity(User user, UUID activityId) {
         if (user.getDeletedAt() != null) {
             throw new ForbiddenException("Esta conta foi desativada e não pode ser utilizada.");
@@ -291,6 +296,7 @@ public class ActivityService {
         achievementService.grantFirstCheckIn(user);
     }
 
+    @Transactional
     public void approveParticipant(User user, UUID activityId,
                                    ApproveParticipantRequestDTO dto) {
         Activity activity = activityRepository.findById(activityId)
@@ -308,6 +314,7 @@ public class ActivityService {
         activityParticipantRepository.save(participant);
     }
 
+    @Transactional
     public void concludeActivity(User user, UUID activityId) {
         Activity activity = activityRepository.findById(activityId)
                 .orElseThrow(() -> new NotFoundException("Atividade não encontrada."));
@@ -322,6 +329,7 @@ public class ActivityService {
         achievementService.grantFirstComplete(user);
     }
 
+    @Transactional
     public void deleteActivity(User user, UUID activityId) {
         Activity activity = activityRepository.findById(activityId)
                 .orElseThrow(() -> new NotFoundException("Atividade não encontrada."));
@@ -334,8 +342,9 @@ public class ActivityService {
         activityRepository.save(activity);
     }
 
+    @Transactional
     public void unsubscribeFromActivity(User user, UUID activityId) {
-        Activity activity = activityRepository.findById(activityId)
+        activityRepository.findById(activityId)
                 .orElseThrow(() -> new NotFoundException("Atividade não encontrada."));
 
         ActivityParticipant participant = activityParticipantRepository
@@ -352,6 +361,7 @@ public class ActivityService {
         activityParticipantRepository.delete(participant);
     }
 
+    @Cacheable("activityTypes")
     public List<ActivityTypeResponseDTO> getActivityTypes() {
         return activityTypeRepository.findAll().stream()
                 .map(t -> ActivityTypeResponseDTO.builder()
@@ -405,7 +415,8 @@ public class ActivityService {
                 .type(activity.getType().getName())
                 .image(activity.getImage())
                 .confirmationCode(confirmationCode)
-                .participantCount(activityParticipantRepository.findByActivityId(activity.getId()).size())
+                .participantCount(activityParticipantRepository
+                        .findByActivityId(activity.getId()).size())
                 .address(address)
                 .scheduledDate(activity.getScheduledDate())
                 .createdAt(activity.getCreatedAt())
