@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AuthProvider, useAuth } from "./contexts/AuthContexts";
+import { AuthProvider, useAuth } from "./contexts/AuthContexts.tsx";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Home from "./pages/Home";

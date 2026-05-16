@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/AuthContexts.tsx";
 import { useState } from "react";
 import NewActivityModal from "../ActivityModal/NewActivityModal";
 
