@@ -41,9 +41,9 @@ export default function Register() {
 
     setLoading(true);
     try {
-      await api.post("/auth/register", {
+     await api.post("/auth/register", {
         name,
-        cpf: cpf.replace(/\D/g, ""),
+        cpf: cpf, // com formatação xxx.xxx.xxx-xx
         email,
         password,
       });

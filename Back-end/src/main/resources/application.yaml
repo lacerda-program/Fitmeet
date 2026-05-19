@@ -45,3 +45,8 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
     enabled: true
+
+    logging:
+  level:
+    bootcamp07: DEBUG
+    org.springframework: INFO
