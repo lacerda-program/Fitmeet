@@ -3,7 +3,7 @@ server:
 
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/postgres
+    url: jdbc:postgresql://localhost:5432/bootcamp_db
     username: postgres
     password: postgres
     driver-class-name: org.postgresql.Driver
@@ -46,7 +46,7 @@ springdoc:
     path: /swagger-ui.html
     enabled: true
 
-    logging:
+logging:
   level:
     bootcamp07: DEBUG
     org.springframework: INFO

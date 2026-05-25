@@ -26,8 +26,8 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-validation")
 	implementation("org.springframework.boot:spring-boot-starter-cache")
 
-	// Liquibase
-	implementation("org.liquibase:liquibase-core")
+	// Liquibase (Spring Boot 4 exige o starter para auto-configuração)
+	implementation("org.springframework.boot:spring-boot-starter-liquibase")
 
 	// PostgreSQL
 	runtimeOnly("org.postgresql:postgresql")

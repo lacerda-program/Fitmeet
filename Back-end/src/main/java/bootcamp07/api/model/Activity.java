@@ -46,7 +46,7 @@ public class Activity {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
-    @Column(nullable = false)
+    @Column(name = "private", nullable = false)
     private Boolean private_ = false;
 
     @ManyToOne(fetch = FetchType.LAZY)

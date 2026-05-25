@@ -29,7 +29,7 @@ export default function Register() {
     setLoading(true);
     try {
       await register(form);
-      navigate("/login");
+      navigate("/login", { state: { registered: true, email: form.email } });
     } catch (err: any) {
       setError(err.response?.data?.error || "Erro ao cadastrar.");
     } finally {

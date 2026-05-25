@@ -1,11 +1,17 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useLocation } from "react-router";
 import { useAuth } from "../contexts/AuthContexts";
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ email: "", password: "" });
+  const location = useLocation();
+  const registered = (location.state as { registered?: boolean })?.registered;
+  const registeredEmail = (location.state as { email?: string })?.email;
+  const [form, setForm] = useState({
+    email: registeredEmail || "",
+    password: "",
+  });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -53,6 +59,12 @@ export default function Login() {
           <p className="text-gray-500 mb-8">
             Entre na sua conta para continuar
           </p>
+
+          {registered && (
+            <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg mb-6 text-sm">
+              Cadastro realizado! Faça login com seu e-mail e senha.
+            </div>
+          )}
 
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg mb-6 text-sm">

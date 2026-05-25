@@ -6,7 +6,6 @@ import bootcamp07.api.dto.response.AchievementResponseDTO;
 import bootcamp07.api.dto.response.AuthResponseDTO;
 import bootcamp07.api.exception.ConflictException;
 import bootcamp07.api.exception.ForbiddenException;
-import bootcamp07.api.exception.NotFoundException;
 import bootcamp07.api.exception.UnauthorizedException;
 import bootcamp07.api.model.User;
 import bootcamp07.api.repository.UserRepository;
@@ -44,15 +43,15 @@ public class AuthService {
     }
 
     public AuthResponseDTO login(LoginRequestDTO dto) {
-        User user = userRepository.findByEmail(dto.getEmail())
-                .orElseThrow(() -> new NotFoundException("Usuário não encontrado."));
+        User user = userRepository.findByEmail(dto.getEmail()).orElse(null);
 
-        if (user.getDeletedAt() != null) {
-            throw new ForbiddenException("Esta conta foi desativada e não pode ser utilizada.");
-        }
-
-        if (!passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
-            throw new UnauthorizedException("Senha incorreta.");
+        if (user == null
+                || user.getDeletedAt() != null
+                || !passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
+            if (user != null && user.getDeletedAt() != null) {
+                throw new ForbiddenException("Esta conta foi desativada e não pode ser utilizada.");
+            }
+            throw new UnauthorizedException("E-mail ou senha inválidos.");
         }
 
         String token = jwtTokenProvider.generateToken(user.getEmail());

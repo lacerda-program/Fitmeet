@@ -17,83 +17,91 @@
             <column name="image" type="VARCHAR(500)"/>
         </createTable>
 
+        <!-- Macro Categorias -->
         <insert tableName="activity_types">
             <column name="id" value="a1b2c3d4-e5f6-7890-abcd-ef1234567890"/>
-<<<<<<< HEAD
-            <column name="name" value="Futebol"/>
-            <column name="description" value="Atividades relacionadas ao futebol"/>
-=======
             <column name="name" value="Esportes"/>
             <column name="description" value="Atividades esportivas em geral"/>
->>>>>>> 4aae60957980d618f55f3242b06633f9ba8e13fc
             <column name="image" value=""/>
         </insert>
         <insert tableName="activity_types">
             <column name="id" value="b2c3d4e5-f6a7-8901-bcde-f12345678901"/>
-<<<<<<< HEAD
-            <column name="name" value="Basquete"/>
-            <column name="description" value="Atividades relacionadas ao basquete"/>
-=======
             <column name="name" value="Tecnologia"/>
             <column name="description" value="Atividades relacionadas à tecnologia"/>
->>>>>>> 4aae60957980d618f55f3242b06633f9ba8e13fc
             <column name="image" value=""/>
         </insert>
         <insert tableName="activity_types">
             <column name="id" value="c3d4e5f6-a7b8-9012-cdef-123456789012"/>
-<<<<<<< HEAD
-            <column name="name" value="Caminhada"/>
-            <column name="description" value="Atividades de caminhada e trilhas"/>
-=======
             <column name="name" value="Arte e Cultura"/>
             <column name="description" value="Atividades artísticas e culturais"/>
->>>>>>> 4aae60957980d618f55f3242b06633f9ba8e13fc
             <column name="image" value=""/>
         </insert>
         <insert tableName="activity_types">
             <column name="id" value="d4e5f6a7-b8c9-0123-defa-234567890123"/>
-<<<<<<< HEAD
-            <column name="name" value="Vôlei"/>
-            <column name="description" value="Atividades relacionadas ao vôlei"/>
-=======
             <column name="name" value="Saúde e Bem-estar"/>
             <column name="description" value="Atividades voltadas para saúde e bem-estar"/>
->>>>>>> 4aae60957980d618f55f3242b06633f9ba8e13fc
             <column name="image" value=""/>
         </insert>
         <insert tableName="activity_types">
             <column name="id" value="e5f6a7b8-c9d0-1234-efab-345678901234"/>
-<<<<<<< HEAD
+            <column name="name" value="Educação"/>
+            <column name="description" value="Atividades educacionais e de aprendizado"/>
+            <column name="image" value=""/>
+        </insert>
+
+        <!-- Atividades Específicas (Novos UUIDs gerados para evitar conflito) -->
+        <insert tableName="activity_types">
+            <column name="id" value="38c11bb3-241c-4b5f-a78b-0bd63d410db0"/>
+            <column name="name" value="Futebol"/>
+            <column name="description" value="Atividades relacionadas ao futebol"/>
+            <column name="image" value=""/>
+        </insert>
+        <insert tableName="activity_types">
+            <column name="id" value="5fa86191-4da2-4e0e-8fb8-9d41b6bf84ec"/>
+            <column name="name" value="Basquete"/>
+            <column name="description" value="Atividades relacionadas ao basquete"/>
+            <column name="image" value=""/>
+        </insert>
+        <insert tableName="activity_types">
+            <column name="id" value="7b6d13db-47b5-4b08-bc81-cfa35d07be83"/>
+            <column name="name" value="Caminhada"/>
+            <column name="description" value="Atividades de caminhada e trilhas"/>
+            <column name="image" value=""/>
+        </insert>
+        <insert tableName="activity_types">
+            <column name="id" value="a268a7f0-0fa4-411a-82ef-df1cbbe6f404"/>
+            <column name="name" value="Vôlei"/>
+            <column name="description" value="Atividades relacionadas ao vôlei"/>
+            <column name="image" value=""/>
+        </insert>
+        <insert tableName="activity_types">
+            <column name="id" value="12f5e3b8-62d0-496a-bcde-572ef9810a42"/>
             <column name="name" value="Corrida"/>
             <column name="description" value="Atividades de corrida e atletismo"/>
             <column name="image" value=""/>
         </insert>
         <insert tableName="activity_types">
-            <column name="id" value="f6a7b8c9-d0e1-2345-fabc-456789012345"/>
+            <column name="id" value="d613e54b-9fac-4c55-9017-e21894bf4f5b"/>
             <column name="name" value="Natação"/>
             <column name="description" value="Atividades relacionadas à natação"/>
             <column name="image" value=""/>
         </insert>
         <insert tableName="activity_types">
-            <column name="id" value="a7b8c9d0-e1f2-3456-abcd-567890123456"/>
+            <column name="id" value="e18bf97c-ad42-4917-8e6b-cf1092a3b8d4"/>
             <column name="name" value="Ciclismo"/>
             <column name="description" value="Atividades de ciclismo e bike"/>
             <column name="image" value=""/>
         </insert>
         <insert tableName="activity_types">
-            <column name="id" value="b8c9d0e1-f2a3-4567-bcde-678901234567"/>
+            <column name="id" value="bc34f81a-de12-4217-be5a-194fa82dcb76"/>
             <column name="name" value="Musculação"/>
             <column name="description" value="Atividades de musculação e academia"/>
             <column name="image" value=""/>
         </insert>
         <insert tableName="activity_types">
-            <column name="id" value="c9d0e1f2-a3b4-5678-cdef-789012345678"/>
+            <column name="id" value="092da3b4-f17a-4299-baed-3c2185ef73ba"/>
             <column name="name" value="Tênis"/>
             <column name="description" value="Atividades relacionadas ao tênis"/>
-=======
-            <column name="name" value="Educação"/>
-            <column name="description" value="Atividades educacionais e de aprendizado"/>
->>>>>>> 4aae60957980d618f55f3242b06633f9ba8e13fc
             <column name="image" value=""/>
         </insert>
     </changeSet>
