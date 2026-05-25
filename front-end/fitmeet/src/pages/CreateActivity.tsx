@@ -160,6 +160,10 @@ export default function CreateActivity() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Imagem da atividade
               </label>
+              <p className="text-xs text-gray-500 mb-2">
+                PNG ou JPG. Requer LocalStack rodando:{" "}
+                <code className="bg-gray-100 px-1 rounded">docker-compose up localstack -d</code>
+              </p>
               {imagePreview ? (
                 <div className="relative">
                   <img

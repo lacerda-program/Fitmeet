@@ -18,7 +18,7 @@ import {
 
 export default function ActivityDetail() {
   const { id } = useParams<{ id: string }>();
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const navigate = useNavigate();
   const [activity, setActivity] = useState<Activity | null>(null);
   const [participants, setParticipants] = useState<Participant[]>([]);
@@ -93,6 +93,7 @@ export default function ActivityDetail() {
       setSuccess("Check-in realizado com sucesso! +50 XP 🎉");
       setShowCheckIn(false);
       setCheckInCode("");
+      await refreshUser();
       fetchActivity();
     } catch (err: any) {
       setError(err.response?.data?.error || "Erro ao fazer check-in.");

@@ -10,6 +10,7 @@ interface AuthContextType {
   register: (data: RegisterRequest) => Promise<void>;
   logout: () => void;
   updateUser: (user: User) => void;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({} as AuthContextType);
@@ -55,8 +56,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("user", JSON.stringify(updatedUser));
   };
 
+  const refreshUser = async () => {
+    const response = await api.get<User>("/user");
+    setUser(response.data);
+    localStorage.setItem("user", JSON.stringify(response.data));
+  };
+
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout, updateUser }}>
+    <AuthContext.Provider
+      value={{ user, token, loading, login, register, logout, updateUser, refreshUser }}
+    >
       {children}
     </AuthContext.Provider>
   );

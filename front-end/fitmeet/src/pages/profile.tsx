@@ -3,11 +3,15 @@ import Layout from "../components/layout";
 import LoadingSpinner from "../components/LoadingSpinner";
 import { useAuth } from "../contexts/AuthContexts";
 import { ActivityType, Preference } from "../types";
+import {
+  ACHIEVEMENT_CATALOG,
+  getXpProgress,
+} from "../constants/achievements";
 import api from "../api/axios";
-import { Camera, Save, Trophy, Star } from "lucide-react";
+import { Camera, Save, Trophy, Star, Sparkles, Lock, Heart } from "lucide-react";
 
 export default function Profile() {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, refreshUser } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [types, setTypes] = useState<ActivityType[]>([]);
   const [preferences, setPreferences] = useState<string[]>([]);
@@ -26,8 +30,24 @@ export default function Profile() {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    if (user) {
+      setForm((prev) => ({
+        ...prev,
+        name: user.name,
+        email: user.email,
+      }));
+    }
+  }, [user?.name, user?.email]);
+
   const fetchData = async () => {
     setLoading(true);
+    setError("");
+    try {
+      await refreshUser();
+    } catch (err) {
+      console.error(err);
+    }
     try {
       const [typesRes, prefsRes] = await Promise.all([
         api.get("/activities/types"),
@@ -37,6 +57,7 @@ export default function Profile() {
       setPreferences(prefsRes.data.map((p: Preference) => p.typeId));
     } catch (err) {
       console.error(err);
+      setError("Não foi possível carregar seus interesses. Tente recarregar a página.");
     } finally {
       setLoading(false);
     }
@@ -75,10 +96,14 @@ export default function Profile() {
       const response = await api.put("/user/avatar", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
+      await refreshUser();
       updateUser({ ...user!, avatar: response.data.avatar });
-      setSuccess("Foto atualizada com sucesso!");
+      setSuccess("Foto atualizada! + possível conquista desbloqueada.");
     } catch (err: any) {
-      setError(err.response?.data?.error || "Erro ao atualizar foto.");
+      setError(
+        err.response?.data?.error ||
+          "Erro ao enviar foto. Verifique se o LocalStack está rodando."
+      );
     } finally {
       setUploadingAvatar(false);
     }
@@ -96,28 +121,31 @@ export default function Profile() {
     }
   };
 
-  const xpForNextLevel = (user?.level || 1) * 100;
-  const xpProgress = ((user?.xp || 0) % 100);
-  const xpPercentage = (xpProgress / 100) * 100;
+  const unlockedNames = new Set(
+    (user?.achievements || []).map((a) => a.name)
+  );
+  const unlockedCount = ACHIEVEMENT_CATALOG.filter((a) =>
+    unlockedNames.has(a.name)
+  ).length;
+  const xp = getXpProgress(user?.xp || 0);
 
   if (loading) return <Layout><LoadingSpinner /></Layout>;
 
   return (
     <Layout>
-      <div className="max-w-2xl mx-auto space-y-6">
-
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <div className="flex items-center gap-6 mb-6">
-            <div className="relative">
+      <div className="max-w-3xl mx-auto space-y-6">
+        <div className="hero-gradient rounded-2xl p-6 text-white shadow-lg shadow-green-500/20">
+          <div className="flex flex-col sm:flex-row items-center gap-6">
+            <div className="relative shrink-0">
               {user?.avatar ? (
                 <img
                   src={user.avatar}
                   alt={user.name}
-                  className="w-20 h-20 rounded-full object-cover border-4 border-green-500"
+                  className="w-24 h-24 rounded-full object-cover border-4 border-white/40 shadow-lg"
                 />
               ) : (
-                <div className="w-20 h-20 rounded-full bg-green-500 flex items-center justify-center border-4 border-green-300">
-                  <span className="text-white text-2xl font-bold">
+                <div className="w-24 h-24 rounded-full bg-white/20 flex items-center justify-center border-4 border-white/40">
+                  <span className="text-white text-3xl font-bold">
                     {user?.name.charAt(0)}
                   </span>
                 </div>
@@ -125,9 +153,9 @@ export default function Profile() {
               <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploadingAvatar}
-                className="absolute bottom-0 right-0 bg-green-500 rounded-full p-1.5 border-2 border-white hover:bg-green-600 transition-colors"
+                className="absolute bottom-0 right-0 bg-white text-green-600 rounded-full p-2 shadow-md hover:bg-green-50 transition-colors"
               >
-                <Camera size={12} className="text-white" />
+                <Camera size={14} />
               </button>
               <input
                 ref={fileInputRef}
@@ -138,136 +166,182 @@ export default function Profile() {
               />
             </div>
 
-            <div className="flex-1">
-              <h2 className="text-xl font-bold text-gray-800">{user?.name}</h2>
-              <p className="text-gray-500 text-sm">{user?.email}</p>
-              <div className="flex items-center gap-2 mt-2">
-                <Star size={14} className="text-yellow-500" />
-                <span className="text-sm font-medium text-gray-700">
+            <div className="flex-1 text-center sm:text-left">
+              <h1 className="text-2xl font-bold">{user?.name}</h1>
+              <p className="text-green-100 text-sm mt-0.5">{user?.email}</p>
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mt-3">
+                <span className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur px-3 py-1 rounded-full text-sm font-semibold">
+                  <Star size={14} className="text-yellow-300" />
                   Nível {user?.level}
                 </span>
-                <span className="text-xs text-gray-400">
-                  ({user?.xp} XP)
+                <span className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur px-3 py-1 rounded-full text-sm">
+                  <Sparkles size={14} />
+                  {user?.xp} XP total
+                </span>
+                <span className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur px-3 py-1 rounded-full text-sm">
+                  <Trophy size={14} />
+                  {unlockedCount}/{ACHIEVEMENT_CATALOG.length} conquistas
                 </span>
               </div>
-              <div className="mt-2">
-                <div className="w-full bg-gray-200 rounded-full h-2">
+              <div className="mt-4">
+                <div className="flex justify-between text-xs text-green-100 mb-1">
+                  <span>Progresso para o nível {(user?.level || 1) + 1}</span>
+                  <span>
+                    {xp.current}/{xp.max} XP
+                  </span>
+                </div>
+                <div className="w-full bg-white/25 rounded-full h-2.5 overflow-hidden">
                   <div
-                    className="bg-green-500 h-2 rounded-full transition-all"
-                    style={{ width: `${xpPercentage}%` }}
+                    className="bg-white h-2.5 rounded-full transition-all duration-500"
+                    style={{ width: `${xp.percent}%` }}
                   />
                 </div>
-                <p className="text-xs text-gray-400 mt-1">
-                  {xpProgress}/100 XP para o próximo nível
+                <p className="text-xs text-green-100/90 mt-1">
+                  Ganhe 50 XP por check-in confirmado
                 </p>
               </div>
             </div>
           </div>
+        </div>
 
-          {success && (
-            <div className="bg-green-50 border border-green-200 text-green-600 px-4 py-3 rounded-lg mb-4 text-sm">
-              {success}
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm">
+            {error}
+          </div>
+        )}
+
+        {success && (
+          <div className="bg-green-50 border border-green-200 text-green-600 px-4 py-3 rounded-xl text-sm">
+            {success}
+          </div>
+        )}
+
+        <div className="card-elevated p-6">
+          <h3 className="font-bold text-gray-800 mb-2 flex items-center gap-2">
+            <Heart size={18} className="text-rose-500" />
+            Meus interesses
+          </h3>
+          <p className="text-sm text-gray-500 mb-4">
+            Selecione os esportes que você mais gosta. A home prioriza atividades
+            do seu primeiro interesse.
+          </p>
+          {types.length === 0 ? (
+            <p className="text-sm text-gray-400 italic">
+              Nenhum tipo de atividade disponível no momento.
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {types.map((type) => (
+                <button
+                  key={type.id}
+                  type="button"
+                  onClick={() => handlePreferences(type.id)}
+                  className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                    preferences.includes(type.id)
+                      ? "bg-primary text-white shadow-md shadow-green-500/25"
+                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  }`}
+                >
+                  {type.name}
+                </button>
+              ))}
             </div>
           )}
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg mb-4 text-sm">
-              {error}
-            </div>
-          )}
+        </div>
 
+        <div className="card-elevated p-6">
+          <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <Trophy size={18} className="text-amber-500" />
+            Conquistas
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {ACHIEVEMENT_CATALOG.map((achievement) => {
+              const unlocked = unlockedNames.has(achievement.name);
+              return (
+                <div
+                  key={achievement.name}
+                  className={`flex items-start gap-3 p-4 rounded-xl border transition-all ${
+                    unlocked
+                      ? "bg-gradient-to-br from-amber-50 to-yellow-50 border-amber-200 shadow-sm"
+                      : "bg-gray-50 border-gray-100 opacity-80"
+                  }`}
+                >
+                  <div
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 ${
+                      unlocked ? "bg-amber-100" : "bg-gray-200 grayscale"
+                    }`}
+                  >
+                    {achievement.icon}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <p
+                        className={`text-sm font-semibold ${
+                          unlocked ? "text-gray-800" : "text-gray-500"
+                        }`}
+                      >
+                        {achievement.name}
+                      </p>
+                      {!unlocked && (
+                        <Lock size={12} className="text-gray-400 shrink-0" />
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">
+                      {achievement.criterion}
+                    </p>
+                    {!unlocked && (
+                      <p className="text-xs text-emerald-600 mt-1 font-medium">
+                        {achievement.hint}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="card-elevated p-6">
+          <h3 className="font-bold text-gray-800 mb-4">Dados da conta</h3>
           <form onSubmit={handleUpdateProfile} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nome
-              </label>
+              <label className="label">Nome</label>
               <input
                 type="text"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="input-field"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                E-mail
-              </label>
+              <label className="label">E-mail</label>
               <input
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="input-field"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nova senha (opcional)
-              </label>
+              <label className="label">Nova senha (opcional)</label>
               <input
                 type="password"
                 placeholder="Deixe em branco para não alterar"
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
-                className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="input-field"
               />
             </div>
             <button
               type="submit"
               disabled={saving}
-              className="flex items-center gap-2 bg-green-500 hover:bg-green-600 disabled:bg-green-300 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition-colors"
+              className="flex items-center gap-2 bg-primary hover:bg-primary-dark disabled:opacity-50 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition-colors"
             >
               <Save size={16} />
               {saving ? "Salvando..." : "Salvar alterações"}
             </button>
           </form>
         </div>
-
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <h3 className="font-bold text-gray-800 mb-4">Meus interesses</h3>
-          <div className="flex flex-wrap gap-2">
-            {types.map((type) => (
-              <button
-                key={type.id}
-                onClick={() => handlePreferences(type.id)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                  preferences.includes(type.id)
-                    ? "bg-green-500 text-white"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                }`}
-              >
-                {type.name}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {user?.achievements && user.achievements.length > 0 && (
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-            <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-              <Trophy size={18} className="text-yellow-500" />
-              Conquistas
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {user.achievements.map((achievement, index) => (
-                <div
-                  key={index}
-                  className="flex items-center gap-3 p-3 bg-yellow-50 rounded-lg border border-yellow-100"
-                >
-                  <div className="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center flex-shrink-0">
-                    <Trophy size={18} className="text-yellow-500" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-gray-800">
-                      {achievement.name}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {achievement.criterion}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </Layout>
   );

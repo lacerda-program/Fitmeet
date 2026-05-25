@@ -10,8 +10,10 @@
   }
   body {
     font-family: "Inter", sans-serif;
-    background-color: #ffffff;
+    background: linear-gradient(160deg, #f0fdf4 0%, #f8fafc 45%, #ecfdf5 100%);
+    background-attachment: fixed;
     color: #1a1a1a;
+    min-height: 100vh;
   }
   ::-webkit-scrollbar {
     width: 6px;
@@ -63,5 +65,11 @@
   }
   .section-title {
     @apply text-xs font-bold uppercase tracking-widest text-gray-900 mb-3;
+  }
+  .card-elevated {
+    @apply bg-white/90 backdrop-blur-sm rounded-2xl shadow-sm border border-white/80;
+  }
+  .hero-gradient {
+    @apply bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500;
   }
 }

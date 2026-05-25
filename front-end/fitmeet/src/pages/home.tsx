@@ -34,11 +34,17 @@ export default function Home() {
 
   return (
     <Layout>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">Explorar atividades</h1>
-        <p className="text-gray-500 text-sm mt-1">
-          Encontre atividades esportivas perto de você
+      <div className="hero-gradient rounded-2xl p-6 sm:p-8 mb-8 text-white shadow-lg shadow-green-500/20">
+        <h1 className="text-2xl sm:text-3xl font-bold">Explorar atividades</h1>
+        <p className="text-green-100 mt-2 max-w-lg">
+          Encontre parceiros para treinar, participe de eventos e ganhe XP a cada check-in.
         </p>
+        <button
+          onClick={() => navigate("/activities/new")}
+          className="mt-4 bg-white text-green-700 hover:bg-green-50 px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-colors"
+        >
+          + Criar nova atividade
+        </button>
       </div>
 
       {error && (
@@ -50,7 +56,7 @@ export default function Home() {
       {loading ? (
         <LoadingSpinner />
       ) : activities.length === 0 ? (
-        <div className="text-center py-16">
+        <div className="card-elevated text-center py-16 px-6">
           <span className="text-6xl mb-4 block">🏃</span>
           <h3 className="text-xl font-semibold text-gray-700 mb-2">
             Nenhuma atividade disponível
