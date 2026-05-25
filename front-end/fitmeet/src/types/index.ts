@@ -3,7 +3,7 @@ export interface User {
   name: string;
   email: string;
   cpf: string;
-  avatar: string | null;
+  avatar: string;
   xp: number;
   level: number;
   achievements: Achievement[];
@@ -21,6 +21,17 @@ export interface ActivityType {
   image: string;
 }
 
+export interface Address {
+  latitude: number;
+  longitude: number;
+}
+
+export interface Creator {
+  id: string;
+  name: string;
+  avatar: string;
+}
+
 export interface Activity {
   id: string;
   title: string;
@@ -29,30 +40,60 @@ export interface Activity {
   image: string;
   confirmationCode?: string;
   participantCount: number;
-  address: { latitude: number; longitude: number };
+  address: Address;
   scheduledDate: string;
   createdAt: string;
-  completedAt: string | null;
+  completedAt?: string;
   private_: boolean;
-  creator: { id: string; name: string; avatar: string | null };
-  userSubscriptionStatus: "PENDING" | "APPROVED" | "CONFIRMED" | "REJECTED" | null;
+  creator: Creator;
+  userSubscriptionStatus: "PENDING" | "APPROVED" | "CONFIRMED" | null;
+}
+
+export interface ActivityPage {
+  page: number;
+  pageSize: number;
+  totalActivities: number;
+  totalPages: number;
+  previous: number | null;
+  next: number | null;
+  activities: Activity[];
 }
 
 export interface Participant {
   id: string;
   userId: string;
   name: string;
-  avatar: string | null;
-  subscriptionStatus: "PENDING" | "APPROVED" | "CONFIRMED" | "REJECTED";
+  avatar: string;
+  subscriptionStatus: string;
   confirmedAt: string | null;
 }
 
-export interface PaginatedActivities {
-  page: number;
-  pageSize: number;
-  totalActivities: number;
-  totalPages: number;
-  previous: string | null;
-  next: string | null;
-  activities: Activity[];
+export interface Preference {
+  typeId: string;
+  typeName: string;
+  typeDescription: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  id: string;
+  name: string;
+  email: string;
+  cpf: string;
+  avatar: string;
+  xp: number;
+  level: number;
+  achievements: Achievement[];
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  name: string;
+  email: string;
+  cpf: string;
+  password: string;
 }

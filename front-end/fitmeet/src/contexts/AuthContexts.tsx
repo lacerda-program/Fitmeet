@@ -1,23 +1,18 @@
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  ReactNode,
-} from "react";
+import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { User, LoginRequest, RegisterRequest } from "../types";
 import api from "../api/axios";
-import { User } from "../types";
 
-interface AuthContextData {
+interface AuthContextType {
   user: User | null;
   token: string | null;
-  signIn: (email: string, password: string) => Promise<void>;
-  signOut: () => void;
-  updateUser: (data: Partial<User>) => void;
   loading: boolean;
+  login: (data: LoginRequest) => Promise<void>;
+  register: (data: RegisterRequest) => Promise<void>;
+  logout: () => void;
+  updateUser: (user: User) => void;
 }
 
-const AuthContext = createContext<AuthContextData>({} as AuthContextData);
+const AuthContext = createContext<AuthContextType>({} as AuthContextType);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -25,8 +20,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const storedToken = localStorage.getItem("@fitmeet:token");
-    const storedUser = localStorage.getItem("@fitmeet:user");
+    const storedToken = localStorage.getItem("token");
+    const storedUser = localStorage.getItem("user");
     if (storedToken && storedUser) {
       setToken(storedToken);
       setUser(JSON.parse(storedUser));
@@ -34,34 +29,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setLoading(false);
   }, []);
 
-  async function signIn(email: string, password: string) {
-    const { data } = await api.post("/auth/sign-in", { email, password });
-    setToken(data.token);
-    setUser(data);
-    localStorage.setItem("@fitmeet:token", data.token);
-    localStorage.setItem("@fitmeet:user", JSON.stringify(data));
-  }
+  const login = async (data: LoginRequest) => {
+    const response = await api.post("/auth/sign-in", data);
+    const { token, ...userData } = response.data;
+    setToken(token);
+    setUser(userData);
+    localStorage.setItem("token", token);
+    localStorage.setItem("user", JSON.stringify(userData));
+  };
 
-  function signOut() {
+  const register = async (data: RegisterRequest) => {
+    await api.post("/auth/register", data);
+  };
+
+  const logout = () => {
     setToken(null);
     setUser(null);
-    localStorage.removeItem("@fitmeet:token");
-    localStorage.removeItem("@fitmeet:user");
-  }
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/login";
+  };
 
-  function updateUser(data: Partial<User>) {
-    setUser((prev) => {
-      if (!prev) return prev;
-      const updated = { ...prev, ...data };
-      localStorage.setItem("@fitmeet:user", JSON.stringify(updated));
-      return updated;
-    });
-  }
+  const updateUser = (updatedUser: User) => {
+    setUser(updatedUser);
+    localStorage.setItem("user", JSON.stringify(updatedUser));
+  };
 
   return (
-    <AuthContext.Provider
-      value={{ user, token, signIn, signOut, updateUser, loading }}
-    >
+    <AuthContext.Provider value={{ user, token, loading, login, register, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );
