@@ -93,9 +93,7 @@ export default function Profile() {
     try {
       const formData = new FormData();
       formData.append("avatar", file);
-      const response = await api.put("/user/avatar", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await api.put("/user/avatar", formData);
       await refreshUser();
       updateUser({ ...user!, avatar: response.data.avatar });
       setSuccess("Foto atualizada! + possível conquista desbloqueada.");

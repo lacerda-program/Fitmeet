@@ -1,7 +1,9 @@
 package bootcamp07.api.service;
 
+import bootcamp07.api.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.core.sync.RequestBody;
@@ -40,8 +42,10 @@ public class StorageService {
 
             return endpoint + "/" + bucketName + "/" + fileName;
 
-        } catch (IOException e) {
-            throw new RuntimeException("Erro ao fazer upload da imagem.");
+        } catch (Exception e) {
+            throw new BusinessException(
+                    "Erro ao fazer upload da imagem. Verifique se o LocalStack está rodando e o bucket bootcamp-bucket existe.",
+                    HttpStatus.BAD_REQUEST);
         }
     }
 

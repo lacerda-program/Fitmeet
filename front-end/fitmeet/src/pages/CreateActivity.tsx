@@ -44,6 +44,18 @@ export default function CreateActivity() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    if (!form.typeId) {
+      setError("Selecione um tipo de atividade.");
+      return;
+    }
+
+    const scheduled = new Date(form.scheduledDate);
+    if (Number.isNaN(scheduled.getTime())) {
+      setError("Informe uma data e hora válidas.");
+      return;
+    }
+
     setLoading(true);
     try {
       const formData = new FormData();
@@ -51,16 +63,18 @@ export default function CreateActivity() {
       formData.append("description", form.description);
       formData.append("typeId", form.typeId);
       formData.append("address", form.address);
-      formData.append("scheduledDate", new Date(form.scheduledDate).toISOString());
+      formData.append("scheduledDate", scheduled.toISOString());
       formData.append("isPrivate", String(form.isPrivate));
       if (imageFile) formData.append("image", imageFile);
 
-      const response = await api.post("/activities/new", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await api.post("/activities/new", formData);
       navigate(`/activities/${response.data.id}`);
-    } catch (err: any) {
-      setError(err.response?.data?.error || "Erro ao criar atividade.");
+    } catch (err: unknown) {
+      const apiError = err as { response?: { data?: { error?: string } } };
+      setError(
+        apiError.response?.data?.error ||
+          "Erro ao criar atividade. Se enviou imagem, verifique se o LocalStack está rodando."
+      );
     } finally {
       setLoading(false);
     }
